@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+   <html>
+      <head>
+         <meta charset="UTF-8">
+         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+         <title>My Favourite Games</title>
+         <style>
+            body {
+               font-family: Arial, sans-serif;
+               background: #121212;
+               color:#fff;
+               padding:20px;
+            }
+            .buttons {
+               text-align:center;
+               margin-bottom:15px;
+            }
+            button:hover, button.active {
+               background:#e50914;
+            }
+            table {
+               width:100%;
+               border-collapse:collapse;
+               background:#1e1e1e;
+            }
+            th, td {
+               padding:12px;
+               text-align:left;
+               border-bottom:1px solid#333;
+            }
+            th{
+               background:#e50914;
+            }
+            tr:hover {
+               background:#2a2a2a;
+            }
+            
+         </style>
+      </head>
+      <body>
+       <h1>My Favorite Games</h1>
+
+       <div class="buttons">
+         <div style="text-align:center; margin-bottom:15px;">
+            <input id="search" placeholder="search games..." oninput="render()">
+
+         <button class="active" onclick="filterGames('All', this)">All</button>
+         <button onclick="filterGames('PC', this)">PC</button>
+         <button onclick="filterGames('PS', this)">PS</button>
+       </div>
+
+       <table>
+         <thead>
+            <tr>
+               <th>#</th>
+               <th>Cover</th>
+               <th>Game</th>
+               <th>Platform</th>
+               <th>Genre</th>
+               <th>Rating</th>
+            </tr>
+         </thead>
+         <tbody id="gamesBody"></tbody>
+       </table>
+      </body>
+      <script>
+         const games = [
+            {name:"GTA VI", platform:"PS", genre:"Open World", rating:10, img:"https://en.wikipedia.org/wiki/special:FilePath/Grand_Theft_Auto_VI.png"},
+            {name:"GTA V", platform:"PC / PS", genre:"Open World", rating:10, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/271590/capsule_184x69.jpg"},
+            {name:"Call of duty", platform:"PC / PS", genre:"Battle Royale", rating:9, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1938090/capsule_184x69.jpg"},
+            {name:"PUBG", platform:"PC / PS", genre:"Battle Royale", rating:8, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/578080/capsule_184x69.jpg"},
+            {name:"EA FC 25", platform:"PC / PS", genre:"Football", rating:9, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2669320/capsule_184x69.jpg"},
+            {name:"Minecraft", platform:"PC / PS", genre:"Sandbox", rating:10, img:"https://en.wikipedia.org/wiki/Special:FilePath/Minecraft_Legends_Cover_Art.jpg"},
+            {name:"Red Dead Redemption 2", platform:"PC / PS", genre:"Open World", rating:10, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1174180/capsule_184x69.jpg"},
+            {name:"Fortnite", platform:"PC / PS", genre:"Battle Royal", rating:8, img:"https://en.wikipedia.org/wiki/Special:FilePath/Fortnite_Save_The_World.jpg"},
+            {name:"Valorant", platform:"PC / PS", genre:"Shooter", rating:8, img:"https://en.wikipedia.org/wiki/Special:FilePath/Valorant_cover.jpg"},
+            {name:"Apex Legend", platform:"PC / PS", genre:"BattleRoyal", rating:9, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1172470/header.jpg"},
+            {name:"American Truck simulator", platform:"PC", genre:"Driving", rating:10, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/270880/capsule_184x69.jpg"},
+            {name:"Euro Truck simulator", platform:"PC", genre:"Driving", rating:10, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/227300/capsule_184x69.jpg"},
+            {name:"Amazing Spiderman", platform:"PC / PS", genre:"Action", rating:10, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1817070/capsule_184x69.jpg"},
+            {name:"Battlefield", platform:"PC / PS", genre:"Shooter", rating:10, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1517290/header.jpg"},
+            {name:"Delta Force", platform:"PC", genre:"Shooter", rating:10, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2507950/header.jpg"},
+            {name:"Bloodstrike", platform:"PC", genre:"Battle Royal", rating:10, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/3199170/header.jpg"},
+            {name:"Forza Horizon", platform:"PC", genre:"Racing", rating:9, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1551360/header.jpg"},
+            {name:"God of War Ragnarok", platform:"PS", genre:"Action", rating:10, img:"https:shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2322010/header.jpg"},
+            {name:"Resident Evil 4", platform:"PS", genre:"Horror", rating:9, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg"},
+            {name:"Rocket League", platform:"PS / PC", genre:"Simulation", rating:8, img:"https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/252950/header.jpg"},
+         ];
+
+         let currentFilter = "All";
+
+         function render() {
+            const term = document.getElementById("search").value.toLowerCase();
+
+            const list = games.filter(g => {
+               const matchesPlatform = currentFilter === "All" || g.platform === currentFilter;
+               const matchesSearch = g.name.toLowerCase().includes(term) || g.genre.toLowerCase().includes(term);
+               return matchesPlatform && matchesSearch;
+            });
+
+            document.getElementById("gamesBody").innerHTML = list.length ? list.map((g, i) =>`
+            <tr>
+            <td>${i + 1}</td>
+             <td><img src="${g.img}" width="80" height="38" style="border-radius:6px; object-fit:cover"></td> 
+            <td>${g.name}</td>
+            <td>${g.platform}</td>
+            <td>${g.genre}</td>
+            <td>${"⭐".repeat(Math.round(g.rating / 2))} ${g.rating}/10</td>
+            </tr>
+            `).join("") : `<tr><td> colspan="5" style="text-align:center;">No games found</td></tr>`;
+         }
+
+         function filterGames(platform, btn) {
+            currentFilter = platform;
+            document.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            render();
+         }
+
+      </script>
+      </html
